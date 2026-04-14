@@ -1,25 +1,33 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Building2, Zap, Clock, ShieldCheck, BarChart3, Globe, Hammer, Leaf, Search, Info } from 'lucide-react';
 
+// 1. Define the Data Contract for TypeScript
+interface ChartData {
+  unit: string;
+  traditional: number;
+  modular: number;
+}
+
 export default function SmartHousingDashboard() {
-  // 1. INPUT STATES
-  const [prefabRatio, setPrefabRatio] = useState(85); 
-  const [aiVerification, setAiVerification] = useState(true);
+  // 2. STATE MANAGEMENT with explicit types
+  const [prefabRatio, setPrefabRatio] = useState<number>(85); 
+  const [aiVerification, setAiVerification] = useState<boolean>(true);
+  const [performanceData, setPerformanceData] = useState<ChartData[]>([]);
   
-  // 2. DYNAMIC LOGIC (The "Explain it to a 10-year-old" Math)
+  // 3. DYNAMIC LOGIC
   const buildDays = (365 - (prefabRatio * 2.8)).toFixed(0);
-  const precisionError = aiVerification ? (0.8 + (100 - prefabRatio) * 0.02).toFixed(1) : (4.5 + (100 - prefabRatio) * 0.05).toFixed(1);
+  const precisionError = aiVerification 
+    ? (0.8 + (100 - prefabRatio) * 0.02).toFixed(1) 
+    : (4.5 + (100 - prefabRatio) * 0.05).toFixed(1);
   const treesSaved = Math.floor(prefabRatio * 1.4);
   const houseStatus = prefabRatio > 80 ? "Perfect Fit" : prefabRatio > 50 ? "Stable" : "High Risk";
   const statusColor = prefabRatio > 80 ? "text-emerald-500" : prefabRatio > 50 ? "text-amber-500" : "text-rose-500";
 
-  const [performanceData, setPerformanceData] = useState([]);
-
   useEffect(() => {
-    // Simulated Data: High Prefab = Massive speed advantage
-    const data = [
+    // Simulated Engineering Dataset
+    const data: ChartData[] = [
       { unit: 'A1', traditional: 45, modular: Math.floor(45 * (1 - prefabRatio/100) + 5) },
       { unit: 'A2', traditional: 48, modular: Math.floor(48 * (1 - prefabRatio/100) + 4) },
       { unit: 'A3', traditional: 42, modular: Math.floor(42 * (1 - prefabRatio/100) + 6) },
@@ -32,7 +40,7 @@ export default function SmartHousingDashboard() {
   return (
     <main className="min-h-screen bg-[#F4F7FA] text-slate-900 p-4 md:p-10 font-sans">
       
-      {/* 1. HEADER SECTION */}
+      {/* HEADER SECTION */}
       <div className="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-200">
         <div className="flex items-center gap-4">
           <div className="bg-blue-600 p-3 rounded-2xl text-white shadow-lg shadow-blue-200">
@@ -60,7 +68,7 @@ export default function SmartHousingDashboard() {
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        {/* 2. SIDEBAR CONTROLS */}
+        {/* SIDEBAR CONTROLS */}
         <div className="lg:col-span-3 space-y-6">
           <div className="bg-white p-8 rounded-[3rem] shadow-xl shadow-blue-900/5 border border-white">
             <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-10 flex items-center gap-2">
@@ -103,13 +111,16 @@ export default function SmartHousingDashboard() {
                 <span className={`font-black uppercase tracking-tighter ${statusColor}`}>{houseStatus}</span>
               </div>
               <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                <div className={`h-full transition-all duration-500 ${prefabRatio > 80 ? 'bg-emerald-500 w-full' : prefabRatio > 50 ? 'bg-amber-500 w-2/3' : 'bg-rose-500 w-1/3'}`} />
+                <div 
+                   className={`h-full transition-all duration-500 ${prefabRatio > 80 ? 'bg-emerald-500' : prefabRatio > 50 ? 'bg-amber-500' : 'bg-rose-500'}`} 
+                   style={{ width: `${prefabRatio}%` }}
+                />
               </div>
             </div>
           </div>
         </div>
 
-        {/* 3. ANALYTICS GRID */}
+        {/* ANALYTICS GRID */}
         <div className="lg:col-span-9 space-y-8">
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -169,16 +180,15 @@ export default function SmartHousingDashboard() {
           <div className="bg-slate-900 p-8 rounded-[3rem] flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <Info className="text-blue-400" size={24} />
-              <p className="text-slate-400 text-xs font-medium max-w-md leading-relaxed">
+              <div className="text-slate-400 text-xs font-medium max-w-md leading-relaxed">
                 <strong className="text-white uppercase tracking-wider block mb-1 text-[10px]">Methodology Note:</strong>
-                Simulation based on integrated AI-QA verification workflows to address Australia's social housing shortfall.
-              </p>
+                Simulation based on integrated AI-QA verification workflows to address Australia&apos;s social housing shortfall.
+              </div>
             </div>
             <button className="px-8 py-3 bg-white text-slate-900 rounded-full text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 hover:text-white transition-all">
               Download Framework PDF
             </button>
           </div>
-
         </div>
       </div>
     </main>
